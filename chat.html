@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MEDSURE AI Chatbot</title>
+</head>
+<body>
+
+<h2>MEDSURE – AI Medication Safety Chatbot (TRL-3)</h2>
+
+<div id="chatbox" style="border:1px solid #aaa; padding:10px; width:60%; height:320px; overflow-y:auto;">
+    <p><b>MEDSURE:</b> Hello! Type <i>hi</i> to begin.</p>
+</div>
+
+<br>
+
+<input type="text" id="userInput" placeholder="Type your message..." style="width:50%;">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+let sessionId = null;
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const chatbox = document.getElementById("chatbox");
+    chatbox.innerHTML += "<p><b>You:</b> " + message + "</p>";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            message: message,
+            session_id: sessionId
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        sessionId = data.session_id;
+        chatbox.innerHTML += "<p><b>MEDSURE:</b><br>" + data.reply.replace(/\n/g,"<br>") + "</p>";
+        chatbox.scrollTop = chatbox.scrollHeight;
+    });
+
+    input.value = "";
+}
+</script>
+
+</body>
+</html>
